@@ -28,7 +28,10 @@ func (m MessageGotify) SendNotification(title, message string) {
 
 	resp, err := http.PostForm(fmt.Sprintf("%s/message?token=%s", m.ServerURL, m.Token), form)
 	if err != nil {
-		CreateFileDay(Message{Error: "Falha ao enviar Notificação via Gotify: ", Objects: []interface{}{resp}}, &MessageGotifyGlobal)
+		// Sem resposta (Gotify fora do ar): resp é nil e o resp.Body.Close()
+		// abaixo derrubava o processo inteiro (FIX-17017). Só registra e volta.
+		CreateFileDay(Message{Error: "Falha ao enviar Notificação via Gotify: " + err.Error()}, &MessageGotifyGlobal)
+		return
 	}
 	defer resp.Body.Close()
 
